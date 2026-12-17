@@ -12,10 +12,12 @@
     links.forEach(function (a) {a.classList.remove('active');});
     if (byId[id]) {
       byId[id].classList.add('active');
-      // instant, not smooth: an extra smooth-scroll animation on the nav
-      // while the user is already smooth-scrolling the page is what caused
-      // the stutter when crossing from one section to the next.
-      byId[id].scrollIntoView({block: 'nearest', inline: 'center', behavior: 'auto'});
+      // center the item by moving only the menu bar: scrollIntoView() would
+      // cancel the page's smooth scroll that a menu click just started
+      var nav = byId[id].parentElement;
+      var navBox = nav.getBoundingClientRect();
+      var linkBox = byId[id].getBoundingClientRect();
+      nav.scrollLeft += (linkBox.left + linkBox.width / 2) - (navBox.left + navBox.width / 2);
     }
   }
 
@@ -106,18 +108,28 @@
   var count = carousel.querySelector('.video-count');
   var current = 0;
 
+  // where the buttons are heading; "current" lags behind while the scroll animates
+  var target = 0;
+  var settle;
+
   function goTo(i) {
     var n = (i + frames.length) % frames.length;
-    track.scrollTo({left: n * track.clientWidth, behavior: 'smooth'});
+    // wrapping around jumps straight there, so the videos in between aren't reloaded
+    var wrap = Math.abs(n - target) > 1;
+    target = n;
+    track.scrollTo({left: n * track.clientWidth, behavior: wrap ? 'instant' : 'smooth'});
   }
 
-  carousel.querySelector('.video-prev').addEventListener('click', function () {goTo(current - 1);});
-  carousel.querySelector('.video-next').addEventListener('click', function () {goTo(current + 1);});
+  carousel.querySelector('.video-prev').addEventListener('click', function () {goTo(target - 1);});
+  carousel.querySelector('.video-next').addEventListener('click', function () {goTo(target + 1);});
 
   // keeps counter in sync with buttons and swipe; Drive's player can't be paused from outside,
   // so the frame that left the view is reloaded to stop its playback
   track.addEventListener('scroll', function () {
     var i = Math.round(track.scrollLeft / track.clientWidth);
+    // after a swipe, the buttons continue from wherever the scroll stopped
+    clearTimeout(settle);
+    settle = setTimeout(function () {target = Math.round(track.scrollLeft / track.clientWidth);}, 150);
     if (i === current) return;
     var left = frames[current];
     left.loading = 'eager'; // a lazy frame could postpone the reload and keep playing

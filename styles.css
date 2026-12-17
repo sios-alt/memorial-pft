@@ -289,7 +289,6 @@ p:last-child {
   max-width: 1180px;
   margin: 0 auto;
   padding: 68px 24px 10px;
-  scroll-margin-top: 84px;
 }
 
 .section-head {
@@ -608,6 +607,17 @@ p:last-child {
     grid-template-columns: 110px 1fr 80px;
     font-size: 12.5px;
   }
+}
+
+@media (max-width:360px) {
+  .bar-row {
+    grid-template-columns: 80px 1fr 64px;
+  }
+}
+
+/* narrow cards with year labels: fixed columns as wide as above would leave no room for the bar */
+.chart-grid.cols-3 .bar-row {
+  grid-template-columns: 40px 1fr 64px;
 }
 
 .bar-label {

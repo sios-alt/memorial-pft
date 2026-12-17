@@ -1,0 +1,4 @@
+# MCP do Playwright (instalação local)
+.mcp.json
+.tools/
+.playwright-mcp/
